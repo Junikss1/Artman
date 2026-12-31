@@ -568,14 +568,7 @@ function submitName() {
     return;
   }
 
-  const existing = getUser(name);
-  if (existing) {
-    nameError.textContent = 'Name already exists. Try another one.';
-    nameStats.textContent = 'EXISTING ACCOUNT STATS:\n' + formatStats(existing);
-    return;
-  }
-
-  currentUser = createUser(name);
+ currentUser = getUser(name) || createUser(name);
   nameInput.value = '';
   nameScreen.classList.remove('active');
   chatLayout.classList.add('active');
