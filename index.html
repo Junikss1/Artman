@@ -340,48 +340,79 @@
   <button id="gameExitBtn">BACK TO CHAT</button>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCLn7u88Gaq47m1PK7Q0lPEC6ehyEUTecI",
+  authDomain: "fsociety-stats.firebaseapp.com",
+  projectId: "fsociety-stats",
+  storageBucket: "fsociety-stats.firebasestorage.app",
+  messagingSenderId: "306294854329",
+  appId: "1:306294854329:web:cb39cf32fed99b236d8168"
+};
+const app = initializeApp(firebaseConfig);
+const firestore = getFirestore(app);
 /* ============================================================
    STORAGE / USERS
    ============================================================ */
-const STORAGE_KEY = 'fsociety_users';
 let currentUser = null;
 
-function loadDB() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { users: {} }; }
-  catch (e) { return { users: {} }; }
+function userDocId(name) {
+  return name.toLowerCase().trim().replace(/\//g, '_');
 }
-function saveDB(db) { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
-function getUser(name) { return loadDB().users[name.toLowerCase()] || null; }
-function createUser(name) {
-  const db = loadDB();
-  db.users[name.toLowerCase()] = {
+
+async function loadDB() {
+  const snap = await getDocs(collection(firestore, "users"));
+  const users = {};
+  snap.forEach(d => { users[d.id] = d.data(); });
+  return { users };
+}
+
+async function getUser(name) {
+  const snap = await getDoc(doc(firestore, "users", userDocId(name)));
+  return snap.exists() ? snap.data() : null;
+}
+
+async function createUser(name) {
+  const id = userDocId(name);
+  const user = {
     name: name,
     createdAt: Date.now(),
     stats: { messagesSent: 0, gamesPlayed: 0, gamesWon: 0, bestScores: {} }
   };
-  saveDB(db);
-  return db.users[name.toLowerCase()];
+  await setDoc(doc(firestore, "users", id), user);
+  return user;
 }
-function updateUser(name, updater) {
-  const db = loadDB();
-  const u = db.users[name.toLowerCase()];
-  if (!u) return null;
-  updater(u); saveDB(db);
-  return u;
+
+async function updateUser(name, updater) {
+  const id = userDocId(name);
+  const ref = doc(firestore, "users", id);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return null;
+  const user = snap.data();
+  updater(user);
+  await setDoc(ref, user);
+  return user;
 }
-function recordGameStat(gameId, score, won) {
+
+async function recordGameStat(gameId, score, won) {
   if (!currentUser || isAdminKey(currentUser.name)) return;
-  updateUser(currentUser.name, u => {
-    u.stats.gamesPlayed = (u.stats.gamesPlayed || 0) + 1;
-    if (won) u.stats.gamesWon = (u.stats.gamesWon || 0) + 1;
-    if (typeof score === 'number' && score > 0) {
-      if (!u.stats.bestScores[gameId] || score > u.stats.bestScores[gameId]) {
-        u.stats.bestScores[gameId] = score;
+  try {
+    await updateUser(currentUser.name, u => {
+      u.stats.gamesPlayed = (u.stats.gamesPlayed || 0) + 1;
+      if (won) u.stats.gamesWon = (u.stats.gamesWon || 0) + 1;
+      if (typeof score === 'number' && score > 0) {
+        if (!u.stats.bestScores[gameId] || score > u.stats.bestScores[gameId]) {
+          u.stats.bestScores[gameId] = score;
+        }
       }
-    }
-  });
-  currentUser = getUser(currentUser.name);
+    });
+    currentUser = (await getUser(currentUser.name)) || currentUser;
+  } catch (e) {
+    console.warn('Firestore error:', e);
+  }
 }
 function formatStats(user) {
   const s = user.stats || {};
@@ -564,7 +595,7 @@ function showNameScreen() {
   nameInput.focus();
 }
 
-function submitName() {
+async function submitName() {
   const name = nameInput.value.trim();
   nameError.textContent = '';
   nameStats.textContent = '';
@@ -577,7 +608,7 @@ function submitName() {
     nameError.textContent = 'Name must be max 20 characters';
     return;
   }
-  currentUser = getUser(name) || createUser(name);
+  currentUser = (await getUser(name)) || (await createUser(name));
   nameInput.value = '';
   nameScreen.classList.remove('active');
   chatLayout.classList.add('active');
@@ -615,16 +646,16 @@ function botSay(text, cls = 'bot') {
 }
 function userSay(text) {
   botSay('> ' + text, 'user');
-  if (currentUser && !
-      isAdminKey(currentUser.name)) {
+  if (currentUser && !isAdminKey(currentUser.name)) {
     updateUser(currentUser.name, u => {
       u.stats.messagesSent = (u.stats.messagesSent || 0) + 1;
-    });
-    currentUser = getUser(currentUser.name);
+    }).then(() => getUser(currentUser.name)).then(u => {
+      if (u) currentUser = u;
+    }).catch(() => {});
   }
 }
-function showAllUsers() {
-  const db = loadDB();
+async function showAllUsers() {
+  const db = await loadDB();
   const userNames = Object.keys(db.users).filter(
     n => !isAdminKey(n) && !isAdminKey(db.users[n].name)
   );
@@ -633,24 +664,21 @@ function showAllUsers() {
   userNames.forEach(n => botSay(formatStats(db.users[n]), 'bot'));
 }
 
-function showMyStats() {
-  if (!currentUser) {
-    botSay('No user logged in.', 'sys');
-    return;
-  }
+async function showMyStats() {
+  if (!currentUser) { botSay('No user logged in.', 'sys'); return; }
   if (isAdminKey(currentUser.name)) {
     botSay('Admin is hidden from statistics. Showing all users:', 'sys');
     showAllUsers();
     return;
   }
-  const fresh = getUser(currentUser.name) || currentUser;
+  const fresh = (await getUser(currentUser.name)) || currentUser;
   botSay(formatStats(fresh), 'bot');
 }
 
 /* ============================================================
    INTENT ROUTER
    ============================================================ */
-function handleIntent(low, text) {
+async function handleIntent(low, text) {
   /* Admin: all users */
   if (isAdminKey(low)) {
     showAllUsers();
@@ -658,9 +686,10 @@ function handleIntent(low, text) {
   }
 
   /* Existing username → show their stats */
-  const db = loadDB();
-  if (db.users[low]) {
-    botSay(formatStats(db.users[low]), 'bot');
+  /* Existing username → show their stats */
+  const existingUser = await getUser(low);
+  if (existingUser) {
+    botSay(formatStats(existingUser), 'bot');
     return;
   }
 
