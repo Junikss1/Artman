@@ -601,7 +601,8 @@ function botSay(text, cls = 'bot') {
 }
 function userSay(text) {
   botSay('> ' + text, 'user');
-  if (currentUser) {
+  if (currentUser && !
+      isAdminKey(currentUser.name)) {
     updateUser(currentUser.name, u => {
       u.stats.messagesSent = (u.stats.messagesSent || 0) + 1;
     });
@@ -610,10 +611,26 @@ function userSay(text) {
 }
 function showAllUsers() {
   const db = loadDB();
-  const userNames = Object.keys(db.users);
+  const userNames = Object.keys(db.users).filter(
+    n => !isAdminKey(n) && !isAdminKey(db.users[n].name)
+  );
   if (!userNames.length) { botSay('No users registered yet.', 'sys'); return; }
   botSay('👥 ALL USERS (' + userNames.length + '):', 'sys');
   userNames.forEach(n => botSay(formatStats(db.users[n]), 'bot'));
+}
+
+function showMyStats() {
+  if (!currentUser) {
+    botSay('No user logged in.', 'sys');
+    return;
+  }
+  if (isAdminKey(currentUser.name)) {
+    botSay('Admin is hidden from statistics. Showing all users:', 'sys');
+    showAllUsers();
+    return;
+  }
+  const fresh = getUser(currentUser.name) || currentUser;
+  botSay(formatStats(fresh), 'bot');
 }
 
 /* ============================================================
