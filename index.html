@@ -246,7 +246,19 @@
   #gameExitBtn { margin-top: 14px; padding: 8px 22px; font-size: 13px; }
 
   @media (hover: hover) and (pointer: fine) { #touchControls { display: none; } }
-
+#statsBtn {
+    grid-column: span 2;
+    padding: 8px 4px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-align: center;
+    margin-top: 0;
+    border-width: 1.5px;
+    color: #ffcc00;
+    border-color: #ffcc00;
+    background: rgba(20,15,0,0.95);
+  }
+  #statsBtn:hover { background: #ffcc00; color: #000; border-color: #ffcc00; }
   @media (max-width: 768px) {
     body { padding: 20px 10px 10px; overflow-y: auto; justify-content: flex-start; }
     .fsociety-logo { font-size: 32px; letter-spacing: 5px; margin-bottom: 14px; }
@@ -255,6 +267,7 @@
     #chatBox { height: 380px; max-height: 380px; font-size: 14px; }
     #gameButtons { width: 100%; grid-template-columns: 1fr 1fr 1fr; }
     #gameButtons .gb-title { grid-column: span 3; }
+    #statsBtn { grid-column: span 3; }
     #gameButtons > button[data-game] { font-size: 10px; padding: 8px 3px; }
     #gameHint { font-size: 11px; }
     #touchControls button { width: 64px; height: 64px; font-size: 24px; }
@@ -315,6 +328,7 @@
     <button data-game="rps">RPS</button>
     <button data-game="hangman">HANGMAN</button>
     <button data-game="riddle">RIDDLE</button>
+   <button id="statsBtn">STATISTICS</button>
   </div>
 </div>
 
@@ -357,7 +371,7 @@ function updateUser(name, updater) {
   return u;
 }
 function recordGameStat(gameId, score, won) {
-  if (!currentUser) return;
+  if (!currentUser || isAdminKey(currentUser.name)) return;
   updateUser(currentUser.name, u => {
     u.stats.gamesPlayed = (u.stats.gamesPlayed || 0) + 1;
     if (won) u.stats.gamesWon = (u.stats.gamesWon || 0) + 1;
@@ -2187,6 +2201,7 @@ chatSend.addEventListener('click', () => {
   setTimeout(() => handleIntent(v.toLowerCase(), v), 200);
 });
 chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') chatSend.click(); });
+document.getElementById('statsBtn').addEventListener('click', showMyStats);
 </script>
 </body>
 </html>
