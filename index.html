@@ -13,14 +13,25 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    background: #000; color: #00ff41;
+    background: #000;
+    color: #00ff41;
     font-family: 'Courier New', monospace;
+
     min-height: 100vh;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 20px; overflow: hidden;
+    height: auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    padding: 40px 20px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
     -webkit-tap-highlight-color: transparent;
-  }
+}
   #matrix, #piStream { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   .fsociety-logo {
     position: relative; z-index: 1;
