@@ -563,12 +563,7 @@ function submitName() {
     nameError.textContent = 'Name must be max 20 characters';
     return;
   }
-  if (isAdminKey(name)) {
-    nameError.textContent = 'That name is reserved. Try another one.';
-    return;
-  }
-
- currentUser = getUser(name) || createUser(name);
+  currentUser = getUser(name) || createUser(name);
   nameInput.value = '';
   nameScreen.classList.remove('active');
   chatLayout.classList.add('active');
