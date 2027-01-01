@@ -13,25 +13,14 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    background: #000;
-    color: #00ff41;
+    background: #000; color: #00ff41;
     font-family: 'Courier New', monospace;
-
     min-height: 100vh;
-    height: auto;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-
-    padding: 40px 20px;
-
-    overflow-x: hidden;
-    overflow-y: auto;
-
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px; overflow: hidden;
     -webkit-tap-highlight-color: transparent;
-}
+  }
   #matrix, #piStream { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   .fsociety-logo {
     position: relative; z-index: 1;
@@ -288,106 +277,6 @@
     .tg-key { font-size: 12px; padding: 8px 2px; }
     .tg-btn-big { font-size: 14px; padding: 14px 8px; min-width: 90px; }
     #nameScreen { padding: 20px; }
-   /* ===== SETTINGS & THEMES ===== */
-  :root { --theme-filter: none; }
-  body[data-theme="amber"]  { --theme-filter: sepia(1) saturate(3.2) hue-rotate(-15deg) brightness(1.05); }
-  body[data-theme="red"]    { --theme-filter: sepia(1) saturate(4) hue-rotate(-40deg) brightness(1.05); }
-  body[data-theme="blue"]   { --theme-filter: sepia(1) saturate(4) hue-rotate(150deg) brightness(1.05); }
-  body[data-theme="purple"] { --theme-filter: sepia(1) saturate(4) hue-rotate(245deg) brightness(1.05); }
-
-  #matrix, #piStream, #loader, #nameScreen, #chatLayout, #gameScreen,
-  #settingsBtn, #settingsModal {
-    filter: var(--theme-filter);
-  }
-
-  body.matrix-off #matrix { display: none !important; }
-  body.pi-off #piStream { display: none !important; }
-
-  #snowCanvas {
-    position: fixed; inset: 0; width: 100%; height: 100%;
-    z-index: 0; pointer-events: none; display: none;
-  }
-  body.snow-on #snowCanvas { display: block; }
-
-  #scanlines {
-    position: fixed; inset: 0; z-index: 8;
-    pointer-events: none; display: none;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0,0,0,0.22) 0px,
-      rgba(0,0,0,0.22) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-  }
-  body.scanlines-on #scanlines { display: block; }
-
-  #settingsBtn {
-    position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 9999;
-    width: 42px; height: 42px; padding: 0;
-    font-size: 22px; line-height: 42px;
-    border-radius: 50%; margin: 0;
-    background: rgba(0,20,0,0.95);
-    color: #00ff41; border: 1.5px solid #00ff41;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
-  #settingsBtn:hover { background: #00ff41; color: #000; }
-
-  #settingsModal {
-    position: fixed; inset: 0; z-index: 10000;
-    background: rgba(0,0,0,0.85);
-    display: none; align-items: center; justify-content: center;
-    padding: 16px;
-  }
-  #settingsModal.open { display: flex; }
-
-  .settings-box {
-    width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
-    background: rgba(0,20,0,0.97);
-    border: 2px solid #00ff41;
-    box-shadow: 0 0 30px rgba(0,255,65,0.5);
-    padding: 18px;
-    color: #00ff41; font-family: 'Courier New', monospace;
-    text-align: left;
-  }
-  .settings-title {
-    background: #00ff41; color: #001a00;
-    font-size: 15px; font-weight: bold; letter-spacing: 3px;
-    padding: 8px; text-align: center; margin-bottom: 14px;
-  }
-  .set-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 8px 0;
-    border-bottom: 1px dashed rgba(0,255,65,0.3);
-    font-size: 13px; font-weight: bold;
-  }
-  .set-row:last-of-type { border-bottom: 0; }
-  .set-row input[type="checkbox"] {
-    width: 20px; height: 20px; accent-color: #00ff41; cursor: pointer;
-  }
-  .set-row input[type="range"] {
-    width: 120px; accent-color: #00ff41; cursor: pointer;
-  }
-  .theme-grid {
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: 6px; margin: 8px 0 14px;
-  }
-  .theme-btn {
-    padding: 8px 2px; font-size: 10px; letter-spacing: 0;
-    border-width: 1.5px; margin: 0; text-align: center;
-  }
-  .theme-btn.active {
-    background: #00ff41; color: #000;
-    box-shadow: 0 0 12px rgba(0,255,65,0.7);
-  }
-  .set-close {
-    width: 100%; margin-top: 14px; padding: 12px;
-    font-size: 14px; font-weight: bold; letter-spacing: 2px;
-  }
-  @media (max-width: 768px) {
-    .theme-grid { grid-template-columns: repeat(3, 1fr); }
-    #settingsBtn { width: 38px; height: 38px; font-size: 19px; top: calc(8px + env(safe-area-inset-top)); right: 8px; }
-  }
   }
 </style>
 </head>
@@ -451,6 +340,7 @@
   <button id="gameExitBtn">BACK TO CHAT</button>
 </div>
 
+<script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -468,8 +358,12 @@ const firestore = getFirestore(app);
 /* ============================================================
    STORAGE / USERS
    ============================================================ */
+const STORAGE_KEY = 'fsociety_users';
 let currentUser = null;
 
+function loadDB() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { users: {} }; }
+  catch (e) { return { users: {} }; }
 function userDocId(name) {
   return name.toLowerCase().trim().replace(/\//g, '_');
 }
@@ -485,6 +379,11 @@ async function getUser(name) {
   const snap = await getDoc(doc(firestore, "users", userDocId(name)));
   return snap.exists() ? snap.data() : null;
 }
+function saveDB(db) { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+function getUser(name) { return loadDB().users[name.toLowerCase()] || null; }
+function createUser(name) {
+  const db = loadDB();
+  db.users[name.toLowerCase()] = {
 
 async function createUser(name) {
   const id = userDocId(name);
@@ -493,9 +392,17 @@ async function createUser(name) {
     createdAt: Date.now(),
     stats: { messagesSent: 0, gamesPlayed: 0, gamesWon: 0, bestScores: {} }
   };
+  saveDB(db);
+  return db.users[name.toLowerCase()];
   await setDoc(doc(firestore, "users", id), user);
   return user;
 }
+function updateUser(name, updater) {
+  const db = loadDB();
+  const u = db.users[name.toLowerCase()];
+  if (!u) return null;
+  updater(u); saveDB(db);
+  return u;
 
 async function updateUser(name, updater) {
   const id = userDocId(name);
@@ -507,9 +414,16 @@ async function updateUser(name, updater) {
   await setDoc(ref, user);
   return user;
 }
+function recordGameStat(gameId, score, won) {
 
 async function recordGameStat(gameId, score, won) {
   if (!currentUser || isAdminKey(currentUser.name)) return;
+  updateUser(currentUser.name, u => {
+    u.stats.gamesPlayed = (u.stats.gamesPlayed || 0) + 1;
+    if (won) u.stats.gamesWon = (u.stats.gamesWon || 0) + 1;
+    if (typeof score === 'number' && score > 0) {
+      if (!u.stats.bestScores[gameId] || score > u.stats.bestScores[gameId]) {
+        u.stats.bestScores[gameId] = score;
   try {
     await updateUser(currentUser.name, u => {
       u.stats.gamesPlayed = (u.stats.gamesPlayed || 0) + 1;
@@ -519,6 +433,9 @@ async function recordGameStat(gameId, score, won) {
           u.stats.bestScores[gameId] = score;
         }
       }
+    }
+  });
+  currentUser = getUser(currentUser.name);
     });
     currentUser = (await getUser(currentUser.name)) || currentUser;
   } catch (e) {
@@ -575,7 +492,7 @@ initMatrix();function drawMatrix() {
   }
   mctx.shadowBlur = 0;
 }
-setInterval(() => { if (!window.fsSettings || window.fsSettings.matrix !== false) drawMatrix(); }, 55);
+setInterval(drawMatrix, 55);
 
 /* ============================================================
    PI SNAKE
@@ -625,7 +542,7 @@ function tickPi() {
   }
   pctx.shadowBlur = 0;
 }
-setInterval(() => { if (!window.fsSettings || window.fsSettings.pi !== false) tickPi(); }, 50);
+setInterval(tickPi, 50);
 window.addEventListener('resize', () => { initMatrix(); initPi(); });
 
 /* ============================================================
@@ -706,6 +623,7 @@ function showNameScreen() {
   nameInput.focus();
 }
 
+function submitName() {
 async function submitName() {
   const name = nameInput.value.trim();
   nameError.textContent = '';
@@ -719,6 +637,7 @@ async function submitName() {
     nameError.textContent = 'Name must be max 20 characters';
     return;
   }
+  currentUser = getUser(name) || createUser(name);
   currentUser = (await getUser(name)) || (await createUser(name));
   nameInput.value = '';
   nameScreen.classList.remove('active');
@@ -757,14 +676,20 @@ function botSay(text, cls = 'bot') {
 }
 function userSay(text) {
   botSay('> ' + text, 'user');
+  if (currentUser && !
+      isAdminKey(currentUser.name)) {
   if (currentUser && !isAdminKey(currentUser.name)) {
     updateUser(currentUser.name, u => {
       u.stats.messagesSent = (u.stats.messagesSent || 0) + 1;
+    });
+    currentUser = getUser(currentUser.name);
     }).then(() => getUser(currentUser.name)).then(u => {
       if (u) currentUser = u;
     }).catch(() => {});
   }
 }
+function showAllUsers() {
+  const db = loadDB();
 async function showAllUsers() {
   const db = await loadDB();
   const userNames = Object.keys(db.users).filter(
@@ -775,6 +700,11 @@ async function showAllUsers() {
   userNames.forEach(n => botSay(formatStats(db.users[n]), 'bot'));
 }
 
+function showMyStats() {
+  if (!currentUser) {
+    botSay('No user logged in.', 'sys');
+    return;
+  }
 async function showMyStats() {
   if (!currentUser) { botSay('No user logged in.', 'sys'); return; }
   if (isAdminKey(currentUser.name)) {
@@ -782,6 +712,7 @@ async function showMyStats() {
     showAllUsers();
     return;
   }
+  const fresh = getUser(currentUser.name) || currentUser;
   const fresh = (await getUser(currentUser.name)) || currentUser;
   botSay(formatStats(fresh), 'bot');
 }
@@ -789,6 +720,7 @@ async function showMyStats() {
 /* ============================================================
    INTENT ROUTER
    ============================================================ */
+function handleIntent(low, text) {
 async function handleIntent(low, text) {
   /* Admin: all users */
   if (isAdminKey(low)) {
@@ -797,6 +729,9 @@ async function handleIntent(low, text) {
   }
 
   /* Existing username → show their stats */
+  const db = loadDB();
+  if (db.users[low]) {
+    botSay(formatStats(db.users[low]), 'bot');
   /* Existing username → show their stats */
   const existingUser = await getUser(low);
   if (existingUser) {
@@ -2342,197 +2277,6 @@ chatSend.addEventListener('click', () => {
 });
 chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') chatSend.click(); });
 document.getElementById('statsBtn').addEventListener('click', showMyStats);
-/* ===== SETTINGS + SNOW ===== */
-  const DEFAULT_SETTINGS = {
-    theme: 'green',
-    matrix: true,
-    pi: true,
-    snow: false,
-    snowCount: 80,
-    scanlines: false
-  };
-  let fsSettings = Object.assign({}, DEFAULT_SETTINGS);
-  try {
-    const saved = JSON.parse(localStorage.getItem('fsociety_settings') || '{}');
-    fsSettings = Object.assign(fsSettings, saved);
-  } catch (e) {}
-  window.fsSettings = fsSettings;
-
-  /* Создаём canvas для снега и полосу сканлайнов */
-  const snowCanvas = document.createElement('canvas');
-  snowCanvas.id = 'snowCanvas';
-  document.body.appendChild(snowCanvas);
-  const sctx = snowCanvas.getContext('2d');
-  let sw, sh, flakes = [], snowRaf = null;
-
-  function resizeSnow() {
-    snowCanvas.width = window.innerWidth;
-    snowCanvas.height = window.innerHeight;
-    sw = snowCanvas.width;
-    sh = snowCanvas.height;
-  }
-  resizeSnow();
-  window.addEventListener('resize', resizeSnow);
-
-  function makeFlake() {
-    return {
-      x: Math.random() * sw,
-      y: Math.random() * sh,
-      r: Math.random() * 2.2 + 0.8,
-      vy: Math.random() * 1.1 + 0.4,
-      vx: (Math.random() - 0.5) * 0.5,
-      phase: Math.random() * Math.PI * 2,
-      sway: Math.random() * 0.02 + 0.01,
-      alpha: Math.random() * 0.5 + 0.35
-    };
-  }
-
-  function drawSnow() {
-    snowRaf = requestAnimationFrame(drawSnow);
-    sctx.clearRect(0, 0, sw, sh);
-    const count = Math.max(10, parseInt(fsSettings.snowCount) || 80);
-    while (flakes.length < count) flakes.push(makeFlake());
-    if (flakes.length > count) flakes.length = count;
-    for (const f of flakes) {
-      f.phase += f.sway;
-      f.x += f.vx + Math.sin(f.phase) * 0.45;
-      f.y += f.vy;
-      if (f.y > sh + 6) { f.y = -6; f.x = Math.random() * sw; }
-      if (f.x < -6) f.x = sw + 6;
-      if (f.x > sw + 6) f.x = -6;
-      sctx.beginPath();
-      sctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
-      sctx.shadowBlur = 6;
-      sctx.shadowColor = 'rgba(255,255,255,0.8)';
-      sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      sctx.fill();
-    }
-    sctx.shadowBlur = 0;
-  }
-
-  window.startSnow = () => {
-    if (!snowRaf) { resizeSnow(); drawSnow(); }
-  };
-  window.stopSnow = () => {
-    if (snowRaf) { cancelAnimationFrame(snowRaf); snowRaf = null; }
-    if (sctx) sctx.clearRect(0, 0, sw, sh);
-  };
-
-  const scanlinesEl = document.createElement('div');
-  scanlinesEl.id = 'scanlines';
-  document.body.appendChild(scanlinesEl);
-
-  /* Кнопка ⚙ и окно настроек */
-  const settingsBtn = document.createElement('button');
-  settingsBtn.id = 'settingsBtn';
-  settingsBtn.title = 'Настройки';
-  settingsBtn.innerHTML = '⚙';
-  document.body.appendChild(settingsBtn);
-
-  const settingsModal = document.createElement('div');
-  settingsModal.id = 'settingsModal';
-  settingsModal.innerHTML = `
-    <div class="settings-box">
-      <div class="settings-title">⚙ НАСТРОЙКИ</div>
-      <div style="font-size:11px;color:#00aa41;letter-spacing:2px;margin-bottom:6px;">ТЕМА</div>
-      <div class="theme-grid">
-        <button class="theme-btn" data-theme="green">GREEN</button>
-        <button class="theme-btn" data-theme="amber">AMBER</button>
-        <button class="theme-btn" data-theme="red">RED</button>
-        <button class="theme-btn" data-theme="blue">BLUE</button>
-        <button class="theme-btn" data-theme="purple">PURPLE</button>
-      </div>
-      <label class="set-row">
-        <span>🌧 Матрица (буквы и цифры)</span>
-        <input type="checkbox" id="setMatrix">
-      </label>
-      <label class="set-row">
-        <span>🥧 Змейка числа π</span>
-        <input type="checkbox" id="setPi">
-      </label>
-      <label class="set-row">
-        <span>❄️ Снег</span>
-        <input type="checkbox" id="setSnow">
-      </label>
-      <label class="set-row">
-        <span>❄️ Количество снежинок</span>
-        <input type="range" id="setSnowCount" min="20" max="200" step="10">
-      </label>
-      <label class="set-row">
-        <span>📺 CRT-сканлайны</span><input type="checkbox" id="setScanlines">
-      </label>
-      <button class="btn set-close" id="setClose">СОХРАНИТЬ И ЗАКРЫТЬ</button>
-    </div>
-  `;
-  document.body.appendChild(settingsModal);
-
-  function applySettings() {
-    document.body.dataset.theme = fsSettings.theme || 'green';
-    document.body.classList.toggle('matrix-off', fsSettings.matrix === false);
-    document.body.classList.toggle('pi-off', fsSettings.pi === false);
-    document.body.classList.toggle('snow-on', !!fsSettings.snow);
-    document.body.classList.toggle('scanlines-on', !!fsSettings.scanlines);
-    if (fsSettings.snow) window.startSnow();
-    else window.stopSnow();
-    localStorage.setItem('fsociety_settings', JSON.stringify(fsSettings));
-  }
-
-  function syncSettingsUI() {
-    document.querySelectorAll('.theme-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.theme === (fsSettings.theme || 'green'));
-    });
-    document.getElementById('setMatrix').checked = fsSettings.matrix !== false;
-    document.getElementById('setPi').checked = fsSettings.pi !== false;
-    document.getElementById('setSnow').checked = !!fsSettings.snow;
-    document.getElementById('setSnowCount').value = fsSettings.snowCount || 80;
-    document.getElementById('setScanlines').checked = !!fsSettings.scanlines;
-  }
-
-  function saveAndApply() {
-    applySettings();
-    syncSettingsUI();
-  }
-
-  document.querySelectorAll('.theme-btn').forEach(b => {
-    b.addEventListener('click', () => {
-      fsSettings.theme = b.dataset.theme;
-      saveAndApply();
-    });
-  });
-  document.getElementById('setMatrix').addEventListener('change', e => {
-    fsSettings.matrix = e.target.checked; saveAndApply();
-  });
-  document.getElementById('setPi').addEventListener('change', e => {
-    fsSettings.pi = e.target.checked; saveAndApply();
-  });
-  document.getElementById('setSnow').addEventListener('change', e => {
-    fsSettings.snow = e.target.checked; saveAndApply();
-  });
-  document.getElementById('setSnowCount').addEventListener('input', e => {
-    fsSettings.snowCount = parseInt(e.target.value) || 80; saveAndApply();
-  });
-  document.getElementById('setScanlines').addEventListener('change', e => {
-    fsSettings.scanlines = e.target.checked; saveAndApply();
-  });
-  document.getElementById('setClose').addEventListener('click', () => {
-    settingsModal.classList.remove('open');
-  });
-  settingsBtn.addEventListener('click', () => {
-    syncSettingsUI();
-    settingsModal.classList.toggle('open');
-  });
-  settingsModal.addEventListener('click', e => {
-    if (e.target === settingsModal) settingsModal.classList.remove('open');
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && settingsModal.classList.contains('open')) {
-      e.stopPropagation();
-      settingsModal.classList.remove('open');
-    }
-  }, true);
-
-  syncSettingsUI();
-  applySettings();
 </script>
 </body>
 </html>
